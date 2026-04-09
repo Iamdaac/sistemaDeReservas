@@ -1,0 +1,78 @@
+-- ============================================================
+--  TRIMLY · Reemplazar tabla planes completamente
+--  La tabla planes original tiene columnas incompatibles
+--  Este script la elimina y la recrea con la estructura correcta
+-- ============================================================
+
+USE BarberiaReservas;
+GO
+
+-- PASO 1: Ver qué tiene la tabla planes actual (informativo)
+PRINT '=== Estructura actual de planes ===';
+SELECT c.name AS columna, tp.name AS tipo, c.is_nullable
+FROM sys.columns c
+JOIN sys.types tp ON tp.user_type_id = c.user_type_id
+WHERE c.object_id = OBJECT_ID('planes')
+ORDER BY c.column_id;
+GO
+
+-- PASO 2: Eliminar tabla planes vieja
+-- (no tiene foreign keys apuntando a ella desde otras tablas del schema Trimly)
+IF OBJECT_ID('planes', 'U') IS NOT NULL
+    DROP TABLE planes;
+GO
+PRINT '? Tabla planes antigua eliminada.';
+GO
+
+-- PASO 3: Crear tabla planes con la estructura correcta de Trimly
+CREATE TABLE planes (
+    id             INT IDENTITY(1,1) PRIMARY KEY,
+    nombre         NVARCHAR(100)  NOT NULL,
+    slug           NVARCHAR(50)   NOT NULL UNIQUE,
+    precio_mensual DECIMAL(10,2)  NOT NULL,
+    descripcion    NVARCHAR(500)  NULL,
+    activo         BIT            NOT NULL DEFAULT 1,
+    orden          INT            NOT NULL DEFAULT 1,
+    fecha_creacion DATETIME       NOT NULL DEFAULT GETDATE()
+);
+GO
+PRINT '? Tabla planes nueva creada.';
+GO
+
+-- PASO 4: Insertar el plan único: Estándar $65
+INSERT INTO planes (nombre, slug, precio_mensual, descripcion, activo, orden)
+VALUES (
+    'Estándar',
+    'estandar',
+    65.00,
+    'Plan completo con reservas ilimitadas, panel de barberos y soporte.',
+    1,
+    1
+);
+GO
+PRINT '? Plan Estándar ($65.00) insertado.';
+GO
+
+-- PASO 5: Migrar barberías al slug del nuevo plan
+UPDATE barberias SET [plan] = 'estandar'
+WHERE [plan] IN ('basico','pro','premium','Básico','Pro','Premium')
+   OR [plan] IS NULL
+   OR LEN(ISNULL([plan],'')) = 0;
+GO
+
+-- PASO 6: Migrar pagos
+UPDATE pagos SET [plan] = 'estandar'
+WHERE [plan] IN ('basico','pro','premium','Básico','Pro','Premium')
+   OR [plan] IS NULL
+   OR LEN(ISNULL([plan],'')) = 0;
+GO
+PRINT '? Barberías y pagos migrados al plan Estándar.';
+GO
+
+-- PASO 7: Verificar todo
+PRINT '=== Planes creados ===';
+SELECT id, nombre, slug, precio_mensual, activo, orden FROM planes;
+
+PRINT '=== Barberías y su plan ===';
+SELECT nombre, [plan], estado FROM barberias;
+GO

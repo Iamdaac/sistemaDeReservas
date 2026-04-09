@@ -1,0 +1,70 @@
+-- ============================================================
+--  TRIMLY · Agregar banner_url a la tabla barberias
+-- ============================================================
+
+USE BarberiaReservas;
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_NAME = 'barberias' AND COLUMN_NAME = 'banner_url'
+)
+BEGIN
+    ALTER TABLE barberias ADD banner_url NVARCHAR(500) NULL;
+    PRINT '✅ Columna banner_url agregada a barberias.';
+END
+ELSE
+    PRINT 'ℹ️ La columna banner_url ya existía.';
+GO
+
+-- Verificar
+SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'barberias' AND COLUMN_NAME IN ('logo_url','banner_url');
+GO
+
+
+-- ============================================================
+--  TRIMLY · Agregar colores_json a la tabla barberias
+-- ============================================================
+
+USE BarberiaReservas;
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_NAME = 'barberias' AND COLUMN_NAME = 'colores_json'
+)
+BEGIN
+    ALTER TABLE barberias ADD colores_json NVARCHAR(1000) NULL;
+    PRINT '✅ Columna colores_json agregada a barberias.';
+END
+ELSE
+    PRINT 'ℹ️ La columna colores_json ya existía.';
+GO
+
+SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'barberias' AND COLUMN_NAME = 'colores_json';
+GO
+
+-- ============================================================
+--  TRIMLY · Agregar login_imagen_url a barberias
+-- ============================================================
+
+USE BarberiaReservas;
+GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_NAME = 'barberias' AND COLUMN_NAME = 'login_imagen_url'
+)
+BEGIN
+    ALTER TABLE barberias ADD login_imagen_url NVARCHAR(500) NULL;
+    PRINT '✅ Columna login_imagen_url agregada.';
+END
+ELSE
+    PRINT 'ℹ️ La columna login_imagen_url ya existía.';
+GO
+
+SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'barberias' AND COLUMN_NAME = 'login_imagen_url';
+GO
